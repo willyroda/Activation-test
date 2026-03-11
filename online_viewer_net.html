@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>AXN – ¿Qué serie eres?</title>
+
+<style>
+
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    background:#000;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+}
+
+.container{
+    width:700px;
+    text-align:center;
+}
+
+h1{
+    color:#e50914;
+}
+
+button{
+    padding:20px;
+    font-size:18px;
+    border:none;
+    border-radius:10px;
+    background:#1f1f1f;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#e50914;
+}
+
+.answers{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.question{
+    font-size:24px;
+    margin:30px 0;
+}
+
+.start{
+    font-size:24px;
+    padding:25px 40px;
+    background:#e50914;
+}
+
+.restart{
+    margin-top:30px;
+    background:#e50914;
+}
+
+.hidden{
+    display:none;
+}
+
+.footer{
+    margin-top:30px;
+    font-size:20px;
+}
+
+.axn{
+    font-size:22px;
+    margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="startScreen">
+
+<h1>AXN</h1>
+<h2>¿QUÉ SERIE ERES?</h2>
+
+<p>Responde 5 preguntas y descubre tu serie.</p>
+
+<button class="start" onclick="startQuiz()">EMPEZAR</button>
+
+</div>
+
+<div id="quiz" class="hidden"></div>
+
+<div id="result" class="hidden"></div>
+
+</div>
+
+<script>
+
+const results = {
+
+"NCIS":{
+emotion:"Curiosidad 🔎",
+phrase:"Nada se te escapa. Siempre encuentras la pista clave."
+},
+
+"SWAT":{
+emotion:"Adrenalina 🎯",
+phrase:"Cuando hay acción, tú ya estás en movimiento."
+},
+
+"Mentes Criminales":{
+emotion:"Intuición 🧠",
+phrase:"Lees a las personas mejor que nadie."
+},
+
+"Hudson & Rex":{
+emotion:"Lealtad 🐕",
+phrase:"Confías en tu instinto… y en tu compañero."
+},
+
+"Chicago Fire":{
+emotion:"Valentía 🚒",
+phrase:"Eres el primero en actuar cuando alguien necesita ayuda."
+},
+
+"DOC":{
+emotion:"Empatía 🩺",
+phrase:"Siempre ves a la persona detrás del problema."
+},
+
+"House of Cards":{
+emotion:"Ambición ♟",
+phrase:"Siempre vas varios pasos por delante."
+},
+
+"The Blacklist":{
+emotion:"Astucia 🕵️",
+phrase:"Siempre tienes un as bajo la manga."
+}
+
+}
+
+const questions = [
+
+{
+question:"Te metes en un lío. ¿Qué haces?",
+answers:[
+{text:"🔍 Investigar hasta saber todo", serie:"NCIS"},
+{text:"🔥 Improvisar y lanzarte", serie:"SWAT"},
+{text:"🧠 Analizar a todo el mundo", serie:"Mentes Criminales"},
+{text:"😏 Manipular la situación", serie:"House of Cards"}
+]
+},
+
+{
+question:"El compañero perfecto sería…",
+answers:[
+{text:"💻 Un hacker", serie:"NCIS"},
+{text:"🐕 Un perro policía", serie:"Hudson & Rex"},
+{text:"🚑 Un médico brillante", serie:"DOC"},
+{text:"🕵️ Un criminal con información", serie:"The Blacklist"}
+]
+},
+
+{
+question:"Tu superpoder sería…",
+answers:[
+{text:"🧠 Leer la mente de las personas", serie:"Mentes Criminales"},
+{text:"🔥 No tener miedo a nada", serie:"Chicago Fire"},
+{text:"🔎 Ver pistas invisibles", serie:"NCIS"},
+{text:"♟ Controlarlo todo", serie:"House of Cards"}
+]
+},
+
+{
+question:"En una situación complicada prefieres…",
+answers:[
+{text:"Trabajar con tu compañero fiel", serie:"Hudson & Rex"},
+{text:"Entrar en acción con tu equipo", serie:"SWAT"},
+{text:"Escuchar y ayudar a los demás", serie:"DOC"},
+{text:"Usar información que nadie tiene", serie:"The Blacklist"}
+]
+},
+
+{
+question:"En tu grupo de amigos tú eres quien…",
+answers:[
+{text:"Encuentra siempre las pistas", serie:"NCIS"},
+{text:"Se lanza cuando hay peligro", serie:"Chicago Fire"},
+{text:"Entiende cómo piensa la gente", serie:"Mentes Criminales"},
+{text:"Siempre tiene un plan secreto", serie:"House of Cards"}
+]
+}
+
+]
+
+let currentQuestion = 0
+let scores = {}
+
+function startQuiz(){
+
+document.getElementById("startScreen").classList.add("hidden")
+document.getElementById("quiz").classList.remove("hidden")
+
+showQuestion()
+
+}
+
+function showQuestion(){
+
+const q = questions[currentQuestion]
+
+let html = `<div class="question">${q.question}</div>`
+html += `<div class="answers">`
+
+q.answers.forEach(a=>{
+html += `<button onclick="selectAnswer('${a.serie}')">${a.text}</button>`
+})
+
+html += `</div>`
+
+document.getElementById("quiz").innerHTML = html
+
+}
+
+function selectAnswer(serie){
+
+scores[serie] = (scores[serie] || 0) + 1
+
+currentQuestion++
+
+if(currentQuestion < questions.length){
+showQuestion()
+}else{
+showResult()
+}
+
+}
+
+function showResult(){
+
+document.getElementById("quiz").classList.add("hidden")
+
+let winner = Object.keys(scores).reduce((a,b)=>scores[a]>scores[b]?a:b)
+
+const emotion = results[winner].emotion
+const phrase = results[winner].phrase
+
+const resultHTML = `
+<h2>TU SERIE ES</h2>
+<h1>${winner}</h1>
+
+<h3>${emotion}</h3>
+
+<p>${phrase}</p>
+
+<div class="footer">
+
+📸 Compárte la foto
+
+<div class="axn">
+AXN / Cada día una emoción
+</div>
+
+</div>
+
+<button class="restart" onclick="restartQuiz()">VOLVER A EMPEZAR</button>
+`
+
+document.getElementById("result").innerHTML = resultHTML
+document.getElementById("result").classList.remove("hidden")
+
+}
+
+function restartQuiz(){
+
+currentQuestion = 0
+scores = {}
+
+document.getElementById("result").classList.add("hidden")
+document.getElementById("startScreen").classList.remove("hidden")
+
+}
+
+</script>
+
+</body>
+</html>
